@@ -79,6 +79,19 @@ inputs:
   publisher-id:
     description: Chrome Web Store publisher ID (API v2).
     required: false
+  access-token:
+    description: >-
+      Google access token with the chromewebstore scope, e.g. a service
+      account's from google-github-actions/auth through Workload Identity
+      Federation; the account must be linked to the publisher. Replaces
+      client-id, client-secret and refresh-token.
+    required: false
+  impersonate-service-account:
+    description: >-
+      Service account linked to the publisher, when `access-token` is another
+      account's that may act as it (Service Account Token Creator): the
+      action exchanges the token for one of this account.
+    required: false
   client-id:
     description: Google OAuth client ID.
     required: false

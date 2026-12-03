@@ -41,6 +41,101 @@ describe('createChromeWebStore', () => {
     expect(store.itemUrl).toBe('https://chromewebstore.google.com/detail/ext-id');
   });
 
+  it('signs in with an access token instead of the OAuth client', async () => {
+    const { client, factory } = createClient();
+    const store = createChromeWebStore(
+      { extensionId: 'ext-id', publisherId: 'pub-id', accessToken: 'sa-token' },
+      factory,
+    );
+
+    await store.verify();
+    await store.upload('build');
+    await store.submit();
+
+    expect(factory).toHaveBeenCalledWith({
+      extensionId: 'ext-id',
+      publisherId: 'pub-id',
+      clientId: 'unused',
+      refreshToken: 'unused',
+      clientSecret: undefined,
+    });
+    expect(client.get).toHaveBeenCalledWith('sa-token');
+    expect(client.uploadExisting).toHaveBeenCalledWith('build', 'sa-token', 120);
+    expect(client.publish).toHaveBeenCalledWith('default', 'sa-token');
+    // The client's own upload wait asks it for a token.
+    await expect(client.fetchToken()).resolves.toBe('sa-token');
+  });
+
+  it('acts as the publisher account with the token of another account', async () => {
+    const { client, factory } = createClient();
+    const fetch = vi.fn(async () => Response.json({ accessToken: 'store-token' }));
+    vi.stubGlobal('fetch', fetch);
+    const store = createChromeWebStore(
+      {
+        extensionId: 'ext-id',
+        publisherId: 'pub-id',
+        accessToken: 'app-token',
+        impersonateServiceAccount: 'cws@platform.iam.gserviceaccount.com',
+      },
+      factory,
+    );
+
+    await store.verify();
+    await store.upload('build');
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(
+      'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/cws%40platform.iam.gserviceaccount.com:generateAccessToken',
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({ Authorization: 'Bearer app-token' }),
+        body: JSON.stringify({
+          scope: ['https://www.googleapis.com/auth/chromewebstore'],
+          lifetime: '3600s',
+        }),
+      }),
+    );
+    expect(client.get).toHaveBeenCalledWith('store-token');
+    expect(client.uploadExisting).toHaveBeenCalledWith('build', 'store-token', 120);
+  });
+
+  it('says which right is missing when it may not act as the account', async () => {
+    const { factory } = createClient();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({ error: { message: 'Permission denied' } }, { status: 403 }),
+      ),
+    );
+
+    await expect(
+      createChromeWebStore(
+        {
+          extensionId: 'ext-id',
+          publisherId: 'pub-id',
+          accessToken: 'app-token',
+          impersonateServiceAccount: 'cws@platform.iam.gserviceaccount.com',
+        },
+        factory,
+      ).upload('build'),
+    ).rejects.toThrow('needs roles/iam.serviceAccountTokenCreator');
+  });
+
+  it('explains a rejected access token', async () => {
+    const { factory } = createClient({
+      get: vi.fn(async () => {
+        throw new Error('The caller does not have permission');
+      }),
+    });
+
+    await expect(
+      createChromeWebStore(
+        { extensionId: 'ext-id', publisherId: 'pub-id', accessToken: 'sa-token' },
+        factory,
+      ).verify(),
+    ).rejects.toThrow('Check access-token (its service account must be linked');
+  });
+
   it('explains rejected credentials', async () => {
     const { factory } = createClient({
       get: vi.fn(async () => {

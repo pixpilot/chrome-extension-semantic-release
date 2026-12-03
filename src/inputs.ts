@@ -82,30 +82,52 @@ function readBoolean(name: string, fallback: boolean): boolean {
 }
 
 // Every missing value is reported at once, so a misconfigured environment takes
-// one run to fix.
+// one run to fix. An access token replaces the OAuth client and refresh token.
 function readStoreCredentials(): StoreCredentials {
-  const names = {
+  const accessToken = core.getInput('access-token');
+  const item = {
     extensionId: 'extension-id',
     publisherId: 'publisher-id',
+  } as const;
+  const oauth = {
     clientId: 'client-id',
     clientSecret: 'client-secret',
     refreshToken: 'refresh-token',
   } as const;
+  const names = accessToken ? item : { ...item, ...oauth };
   const values = Object.fromEntries(
     Object.entries(names).map(([key, input]) => [key, core.getInput(input)]),
-  ) as Record<keyof typeof names, string>;
+  ) as Record<string, string>;
   const missing = Object.entries(names)
-    .filter(([key]) => !values[key as keyof typeof names])
+    .filter(([key]) => !values[key])
     .map(([, input]) => input);
 
   if (missing.length > 0) {
     throw new Error(
-      `Uploading to the Chrome Web Store needs these inputs: ${missing.join(', ')}. Set "upload: false" to release without the store.`,
+      `Uploading to the Chrome Web Store needs these inputs: ${missing.join(', ')}${
+        accessToken ? '' : ' (or access-token instead of the last three)'
+      }. Set "upload: false" to release without the store.`,
     );
   }
 
-  core.setSecret(values.clientSecret);
-  core.setSecret(values.refreshToken);
-
-  return values;
+  const extensionId = values.extensionId ?? '';
+  const publisherId = values.publisherId ?? '';
+  if (accessToken) {
+    core.setSecret(accessToken);
+    const impersonateServiceAccount = core.getInput('impersonate-service-account');
+    return impersonateServiceAccount
+      ? { extensionId, publisherId, accessToken, impersonateServiceAccount }
+      : { extensionId, publisherId, accessToken };
+  }
+  const clientSecret = values.clientSecret ?? '';
+  const refreshToken = values.refreshToken ?? '';
+  core.setSecret(clientSecret);
+  core.setSecret(refreshToken);
+  return {
+    extensionId,
+    publisherId,
+    clientId: values.clientId ?? '',
+    clientSecret,
+    refreshToken,
+  };
 }

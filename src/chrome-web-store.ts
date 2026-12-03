@@ -1,13 +1,26 @@
 import chromeWebstoreUpload from 'chrome-webstore-upload';
 
-/** OAuth client and item identifiers for the Chrome Web Store API v2. */
-export interface StoreCredentials {
+/**
+ * Item identifiers for the Chrome Web Store API v2, and how to sign in: an
+ * access token (a service account's, e.g. from Workload Identity Federation),
+ * optionally exchanged for another account's that it may act as, or an OAuth
+ * client with a refresh token.
+ */
+export type StoreCredentials = {
   readonly extensionId: string;
   readonly publisherId: string;
-  readonly clientId: string;
-  readonly clientSecret: string;
-  readonly refreshToken: string;
-}
+} & (
+  | {
+      readonly accessToken: string;
+      /** The account linked to the publisher, when the token is another account's. */
+      readonly impersonateServiceAccount?: string;
+    }
+  | {
+      readonly clientId: string;
+      readonly clientSecret: string;
+      readonly refreshToken: string;
+    }
+);
 
 /** The store operations a release needs. */
 export interface ChromeWebStore {
@@ -29,6 +42,8 @@ export type StoreClientFactory = typeof chromeWebstoreUpload;
 // Large packages can stay IN_PROGRESS for a while after the upload request.
 const UPLOAD_WAIT_SECONDS = 120;
 const API_ROOT = 'https://chromewebstore.googleapis.com';
+const IAM_CREDENTIALS = 'https://iamcredentials.googleapis.com/v1';
+const STORE_SCOPE = 'https://www.googleapis.com/auth/chromewebstore';
 // These API errors can mean that review finished after the status check.
 // eslint-disable-next-line no-magic-numbers -- HTTP status codes
 const NO_SUBMISSION_STATUSES = new Set([400, 404, 409, 412]);
@@ -46,7 +61,35 @@ export function createChromeWebStore(
   credentials: StoreCredentials,
   createClient: StoreClientFactory = chromeWebstoreUpload,
 ): ChromeWebStore {
-  const client = createClient(credentials);
+  const { extensionId, publisherId } = credentials;
+  const accessToken = 'accessToken' in credentials ? credentials.accessToken : undefined;
+  // The client insists on OAuth fields; with an access token it never uses them.
+  const client = createClient(
+    'accessToken' in credentials
+      ? {
+          extensionId,
+          publisherId,
+          clientId: 'unused',
+          refreshToken: 'unused',
+          clientSecret: undefined,
+        }
+      : credentials,
+  );
+  if (accessToken !== undefined) {
+    const account =
+      'impersonateServiceAccount' in credentials
+        ? credentials.impersonateServiceAccount
+        : undefined;
+    let storeToken: Promise<string> | undefined;
+    // Its upload wait reads the status with a token of its own.
+    client.fetchToken = async () => {
+      storeToken ??=
+        account !== undefined && account !== ''
+          ? impersonate(accessToken, account)
+          : Promise.resolve(accessToken);
+      return storeToken;
+    };
+  }
   let token: Promise<string> | undefined;
 
   // One access token lasts an hour, far longer than a release.
@@ -56,14 +99,18 @@ export function createChromeWebStore(
   };
 
   return {
-    itemUrl: `https://chromewebstore.google.com/detail/${credentials.extensionId}`,
+    itemUrl: `https://chromewebstore.google.com/detail/${extensionId}`,
 
     async verify() {
       try {
         await client.get(await getToken());
       } catch (error) {
         throw new Error(
-          `Chrome Web Store rejected the credentials or item: ${describe(error)}. Check client-id, client-secret, refresh-token, publisher-id and extension-id.`,
+          `Chrome Web Store rejected the credentials or item: ${describe(error)}. Check ${
+            accessToken === undefined
+              ? 'client-id, client-secret, refresh-token'
+              : 'access-token (its service account must be linked to the publisher)'
+          }, publisher-id and extension-id.`,
         );
       }
     },
@@ -78,7 +125,7 @@ export function createChromeWebStore(
 
     async cancelPendingSubmission() {
       try {
-        const url = `${API_ROOT}/v2/publishers/${encodeURIComponent(credentials.publisherId)}/items/${encodeURIComponent(credentials.extensionId)}:cancelSubmission`;
+        const url = `${API_ROOT}/v2/publishers/${encodeURIComponent(publisherId)}/items/${encodeURIComponent(extensionId)}:cancelSubmission`;
         const response = await fetch(url, {
           method: 'POST',
           headers: { Authorization: `Bearer ${await getToken()}` },
@@ -132,6 +179,31 @@ export function createChromeWebStore(
       return result.state;
     },
   };
+}
+
+/** An hour's store token of `account`, which the token's own account may act as. */
+async function impersonate(accessToken: string, account: string): Promise<string> {
+  const response = await fetch(
+    `${IAM_CREDENTIALS}/projects/-/serviceAccounts/${encodeURIComponent(account)}:generateAccessToken`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ scope: [STORE_SCOPE], lifetime: '3600s' }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(
+      `Could not act as ${account}: ${await responseError(response)}. The access token's account needs roles/iam.serviceAccountTokenCreator on it.`,
+    );
+  }
+  const body = (await response.json()) as { accessToken?: unknown };
+  if (typeof body.accessToken !== 'string') {
+    throw new TypeError(`IAM returned no access token for ${account}`);
+  }
+  return body.accessToken;
 }
 
 async function responseError(response: Response): Promise<string> {

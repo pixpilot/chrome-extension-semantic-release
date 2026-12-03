@@ -80,6 +80,45 @@ jobs:
 Before the first run, tag the commit that shipped the version currently in the
 store; see [First release](#first-release).
 
+### Service account, no stored secrets
+
+The Chrome Web Store API v2 accepts a service account linked to the publisher
+(Developer Dashboard → Account → Service accounts; one per publisher). Sign in
+as it through Workload Identity Federation and pass the token as
+`access-token`, in place of `client-id`, `client-secret` and `refresh-token`:
+
+```yaml
+permissions:
+  contents: write
+  id-token: write # Workload Identity Federation
+
+steps:
+  # …checkout and build setup as above…
+
+  - uses: google-github-actions/auth@v2
+    id: google
+    with:
+      workload_identity_provider: ${{ vars.CWS_WORKLOAD_IDENTITY_PROVIDER }}
+      service_account: ${{ vars.CWS_SERVICE_ACCOUNT }}
+      token_format: access_token
+      access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+
+  - uses: pixpilot/chrome-extension-semantic-release@v1
+    with:
+      build-command: pnpm run build
+      package: dist
+      extension-id: ${{ vars.CWS_EXTENSION_ID }}
+      publisher-id: ${{ vars.CWS_PUBLISHER_ID }}
+      access-token: ${{ steps.google.outputs.access_token }}
+```
+
+When GitHub signs in as another account that may act as the linked one
+(Service Account Token Creator on it), add
+`impersonate-service-account: <linked account>`: the action exchanges the token
+for one of that account. `pixpilot-infra-app` sets it up this way, one release
+account per app, and writes the `CWS_*` variables, when the app's config has
+`chromeExtension`.
+
 ### Monorepo (roleclick)
 
 This replaces `publish-chrome-extension.yml` as the job the release workflow
@@ -178,31 +217,33 @@ last tag.
 
 ## Inputs
 
-| Input                       | Default                                                   | Description                                                                                     |
-| --------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `working-directory`         | `.`                                                       | Folder of the extension's `package.json`.                                                       |
-| `workspace-dependencies`    | `true`                                                    | Count commits to the workspace packages the extension depends on.                               |
-| `ignore-workspace-packages` |                                                           | Workspace package names to leave out, with what only they reach. Unknown names fail the run.    |
-| `dependency-updates`        | `true`                                                    | Count commits that change a locked dependency version of those packages in `pnpm-lock.yaml`.    |
-| `paths`                     |                                                           | Extra folders or files whose commits count.                                                     |
-| `branches`                  | `main`                                                    | Branches to release from.                                                                       |
-| `tag-format`                | `v${version}`                                             | Tag format. Make it unique per app in a monorepo.                                               |
-| `manifest`                  |                                                           | Source `manifest.json` to bump too, when the build does not take the version from package.json. |
-| `build-command`             |                                                           | Shell command run in `working-directory` after the bump.                                        |
-| `package`                   |                                                           | A `.zip`, a folder holding one `.zip`, or the unpacked build folder. Required when uploading.   |
-| `upload`                    | `true`                                                    | Upload to the Chrome Web Store.                                                                 |
-| `submit`                    | `true`                                                    | Submit for review; `false` leaves a draft.                                                      |
-| `extension-id`              |                                                           | Store item ID.                                                                                  |
-| `publisher-id`              |                                                           | Store publisher ID.                                                                             |
-| `client-id`                 |                                                           | Google OAuth client ID.                                                                         |
-| `client-secret`             |                                                           | Google OAuth client secret.                                                                     |
-| `refresh-token`             |                                                           | Google OAuth refresh token.                                                                     |
-| `commit`                    | `true`                                                    | Commit the bumped files back to the branch.                                                     |
-| `commit-message`            | `chore(release): ${nextRelease.gitTag} [skip ci]` + notes | Release commit message template.                                                                |
-| `changelog-file`            |                                                           | Changelog to update and commit, relative to `working-directory`.                                |
-| `github-release`            | `true`                                                    | Create a GitHub release.                                                                        |
-| `github-token`              | `${{ github.token }}`                                     | Pushes the commit and tag and creates the GitHub release.                                       |
-| `dry-run`                   | `false`                                                   | Report the next version without changing anything.                                              |
+| Input                         | Default                                                   | Description                                                                                      |
+| ----------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `working-directory`           | `.`                                                       | Folder of the extension's `package.json`.                                                        |
+| `workspace-dependencies`      | `true`                                                    | Count commits to the workspace packages the extension depends on.                                |
+| `ignore-workspace-packages`   |                                                           | Workspace package names to leave out, with what only they reach. Unknown names fail the run.     |
+| `dependency-updates`          | `true`                                                    | Count commits that change a locked dependency version of those packages in `pnpm-lock.yaml`.     |
+| `paths`                       |                                                           | Extra folders or files whose commits count.                                                      |
+| `branches`                    | `main`                                                    | Branches to release from.                                                                        |
+| `tag-format`                  | `v${version}`                                             | Tag format. Make it unique per app in a monorepo.                                                |
+| `manifest`                    |                                                           | Source `manifest.json` to bump too, when the build does not take the version from package.json.  |
+| `build-command`               |                                                           | Shell command run in `working-directory` after the bump.                                         |
+| `package`                     |                                                           | A `.zip`, a folder holding one `.zip`, or the unpacked build folder. Required when uploading.    |
+| `upload`                      | `true`                                                    | Upload to the Chrome Web Store.                                                                  |
+| `submit`                      | `true`                                                    | Submit for review; `false` leaves a draft.                                                       |
+| `extension-id`                |                                                           | Store item ID.                                                                                   |
+| `publisher-id`                |                                                           | Store publisher ID.                                                                              |
+| `access-token`                |                                                           | Google access token (chromewebstore scope) of a linked service account; replaces the next three. |
+| `impersonate-service-account` |                                                           | With `access-token`: the linked account to act as, exchanging the token for its own.             |
+| `client-id`                   |                                                           | Google OAuth client ID.                                                                          |
+| `client-secret`               |                                                           | Google OAuth client secret.                                                                      |
+| `refresh-token`               |                                                           | Google OAuth refresh token.                                                                      |
+| `commit`                      | `true`                                                    | Commit the bumped files back to the branch.                                                      |
+| `commit-message`              | `chore(release): ${nextRelease.gitTag} [skip ci]` + notes | Release commit message template.                                                                 |
+| `changelog-file`              |                                                           | Changelog to update and commit, relative to `working-directory`.                                 |
+| `github-release`              | `true`                                                    | Create a GitHub release.                                                                         |
+| `github-token`                | `${{ github.token }}`                                     | Pushes the commit and tag and creates the GitHub release.                                        |
+| `dry-run`                     | `false`                                                   | Report the next version without changing anything.                                               |
 
 Paths in `paths` and `working-directory` are relative to the repository checkout
 (`GITHUB_WORKSPACE`); absolute paths inside it also work.

@@ -79,6 +79,56 @@ describe('readInputs', () => {
     expect(core.setSecret).toHaveBeenCalledWith('refresh');
   });
 
+  it('takes an access token instead of the OAuth client and masks it', () => {
+    useInputs({
+      upload: 'true',
+      package: 'build',
+      'extension-id': 'ext-id',
+      'publisher-id': 'pub-id',
+      'access-token': 'sa-token',
+      'github-token': 'token',
+    });
+
+    expect(readInputs().store).toEqual({
+      extensionId: 'ext-id',
+      publisherId: 'pub-id',
+      accessToken: 'sa-token',
+    });
+    expect(core.setSecret).toHaveBeenCalledWith('sa-token');
+  });
+
+  it('takes the account to act as with the access token', () => {
+    useInputs({
+      upload: 'true',
+      package: 'build',
+      'extension-id': 'ext-id',
+      'publisher-id': 'pub-id',
+      'access-token': 'app-token',
+      'impersonate-service-account': 'cws@platform.iam.gserviceaccount.com',
+      'github-token': 'token',
+    });
+
+    expect(readInputs().store).toEqual({
+      extensionId: 'ext-id',
+      publisherId: 'pub-id',
+      accessToken: 'app-token',
+      impersonateServiceAccount: 'cws@platform.iam.gserviceaccount.com',
+    });
+  });
+
+  it('needs only the item IDs next to an access token', () => {
+    useInputs({
+      upload: 'true',
+      package: 'build',
+      'access-token': 'sa-token',
+      'github-token': 't',
+    });
+
+    expect(() => readInputs()).toThrow(
+      'needs these inputs: extension-id, publisher-id. Set',
+    );
+  });
+
   it('reports every missing store input at once', () => {
     useInputs({
       upload: 'true',
