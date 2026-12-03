@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/pixpilot/chrome-extension-semantic-release/compare/v1.3.0...v1.3.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **chrome-web-store:** cancel the review an upload refusal names ([96f8157](https://github.com/pixpilot/chrome-extension-semantic-release/commit/96f815788978e470e4050257b182d4bf92376f2c))
+
 # [1.3.0](https://github.com/pixpilot/chrome-extension-semantic-release/compare/v1.2.0...v1.3.0) (2026-12-03)
 
 
