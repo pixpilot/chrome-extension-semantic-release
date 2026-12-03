@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/pixpilot/chrome-extension-semantic-release/compare/v1.2.0...v1.3.0) (2026-12-03)
+
+
+### Features
+
+* **chrome-web-store:** sign in with a service account's access token ([1fc6c71](https://github.com/pixpilot/chrome-extension-semantic-release/commit/1fc6c715b1eeb81950b5355d82a2a1fe2d4bee4e))
+
 # [1.2.0](https://github.com/pixpilot/chrome-extension-semantic-release/compare/v1.1.2...v1.2.0) (2026-09-27)
 
 
