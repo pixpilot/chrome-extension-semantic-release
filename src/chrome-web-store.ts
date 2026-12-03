@@ -27,8 +27,8 @@ export interface ChromeWebStore {
   readonly itemUrl: string;
   /** Proves the credentials work and the publisher owns the item. */
   verify: () => Promise<void>;
-  /** Checks the current submission state. */
-  hasPendingReview: () => Promise<boolean>;
+  /** Checks the current submission state; `log` gets the store's answer. */
+  hasPendingReview: (log?: (message: string) => void) => Promise<boolean>;
   /** Cancels a pending review; returns false if review already completed. */
   cancelPendingSubmission: () => Promise<boolean>;
   /** Uploads a .zip file or an unpacked directory as the item's new draft. */
@@ -47,6 +47,11 @@ const STORE_SCOPE = 'https://www.googleapis.com/auth/chromewebstore';
 // These API errors can mean that review finished after the status check.
 // eslint-disable-next-line no-magic-numbers -- HTTP status codes
 const NO_SUBMISSION_STATUSES = new Set([400, 404, 409, 412]);
+
+/** The store refused an upload because the item's last submission is in review. */
+export class ItemInReviewError extends Error {}
+
+const IN_REVIEW = /\bin review\b/iu;
 
 class CancellationError extends Error {
   constructor(
@@ -115,8 +120,10 @@ export function createChromeWebStore(
       }
     },
 
-    async hasPendingReview() {
+    async hasPendingReview(log) {
       const status = await client.get(await getToken());
+      const { publicKey: _publicKey, ...shown } = status as Record<string, unknown>;
+      log?.(`Chrome Web Store status: ${JSON.stringify(shown)}`);
       return (
         (status.submittedItemRevisionStatus as { state?: string } | undefined)?.state ===
         'PENDING_REVIEW'
@@ -161,11 +168,17 @@ export function createChromeWebStore(
     },
 
     async upload(packagePath) {
-      const result = await client.uploadExisting(
-        packagePath,
-        await getToken(),
-        UPLOAD_WAIT_SECONDS,
-      );
+      let result;
+      try {
+        result = await client.uploadExisting(
+          packagePath,
+          await getToken(),
+          UPLOAD_WAIT_SECONDS,
+        );
+      } catch (error) {
+        if (IN_REVIEW.test(describe(error))) throw new ItemInReviewError(describe(error));
+        throw error;
+      }
 
       if (result.uploadState !== 'SUCCEEDED') {
         throw new Error(
@@ -176,7 +189,8 @@ export function createChromeWebStore(
 
     async submit() {
       const result = await client.publish('default', await getToken());
-      return result.state;
+      const { state } = result as { state?: unknown };
+      return typeof state === 'string' ? state : `no state in ${JSON.stringify(result)}`;
     },
   };
 }

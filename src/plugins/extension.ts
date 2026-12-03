@@ -8,8 +8,10 @@ import type { ChromeWebStore } from '../chrome-web-store';
 import type { CommandRunner, ShellRunner } from '../commands';
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import semver from 'semver';
 
+import { ItemInReviewError } from '../chrome-web-store';
 import { findVersionCommit, toRepositoryPath } from '../repository';
 import { readVersion, writeVersion } from '../version-files';
 import { namedPlugin } from './named-plugin';
@@ -30,6 +32,34 @@ export interface ExtensionPluginOptions {
   readonly store: ChromeWebStore | undefined;
   readonly submit: boolean;
   readonly tagFormat: string;
+  /** Waits between uploads after a cancellation; tests pass a no-op. */
+  readonly wait?: (milliseconds: number) => Promise<unknown>;
+}
+
+// A cancellation can take a moment to reach the item's upload check.
+const UPLOAD_ATTEMPTS_AFTER_CANCEL = 3;
+const UPLOAD_RETRY_MILLISECONDS = 10_000;
+
+async function uploadAfterCancel(
+  store: ChromeWebStore,
+  packagePath: string,
+  wait: (milliseconds: number) => Promise<unknown>,
+): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      // eslint-disable-next-line no-await-in-loop -- retries run one after another
+      await store.upload(packagePath);
+      return;
+    } catch (error) {
+      if (
+        !(error instanceof ItemInReviewError) ||
+        attempt >= UPLOAD_ATTEMPTS_AFTER_CANCEL
+      )
+        throw error;
+      // eslint-disable-next-line no-await-in-loop -- retries run one after another
+      await wait(UPLOAD_RETRY_MILLISECONDS);
+    }
+  }
 }
 
 export interface ExtensionPlugin {
@@ -106,8 +136,7 @@ export function createExtensionPlugin(options: ExtensionPluginOptions): Extensio
       );
 
       if (store) {
-        if (await store.hasPendingReview()) {
-          logger.log('Existing Chrome Web Store submission is pending review');
+        const cancelReview = async (): Promise<void> => {
           logger.log('Cancelling previous submission');
           reviewCancelled = await store.cancelPendingSubmission();
           if (reviewCancelled) {
@@ -116,9 +145,29 @@ export function createExtensionPlugin(options: ExtensionPluginOptions): Extensio
             logger.log('Previous review completed before cancellation');
           }
           logger.log('Continuing with new release');
+        };
+
+        if (await store.hasPendingReview((message) => logger.log(message))) {
+          logger.log('Existing Chrome Web Store submission is pending review');
+          await cancelReview();
         }
         logger.log('Uploading %s to the Chrome Web Store', display(packagePath));
-        await store.upload(packagePath);
+        const wait = options.wait ?? delay;
+        if (reviewCancelled) {
+          await uploadAfterCancel(store, packagePath, wait);
+        } else {
+          try {
+            await store.upload(packagePath);
+          } catch (error) {
+            // The status read can miss a review the store still enforces: its
+            // refusal names it, so cancel it then and upload again.
+            if (!(error instanceof ItemInReviewError)) throw error;
+            logger.log('The Chrome Web Store refused the upload: %s', error.message);
+            await cancelReview();
+            if (!reviewCancelled) throw error;
+            await uploadAfterCancel(store, packagePath, wait);
+          }
+        }
         logger.success('Uploaded version %s as a draft', nextRelease.version);
         storeResult = 'draft';
       }

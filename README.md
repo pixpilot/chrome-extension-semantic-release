@@ -298,9 +298,12 @@ Paths in `paths` and `working-directory` are relative to the repository checkout
   retry them. The error says so; submit the uploaded draft from the developer
   dashboard.
 - When a new release finds an item pending review, the action cancels that
-  submission once before uploading the new package. Chrome Web Store limits
-  each publisher to six review cancellations per day. The workflow summary
-  records the store result and whether a previous review was cancelled.
+  submission once before uploading the new package. When the status read misses
+  the review and the store refuses the upload (`an item that is in review`), it
+  cancels then and uploads again, up to three times 10 seconds apart. The log
+  shows the status the store returned. Chrome Web Store limits each publisher
+  to six review cancellations per day. The workflow summary records the store
+  result and whether a previous review was cancelled.
 - A workspace package added later counts until it is added to
   `ignore-workspace-packages`, so new tooling can release the extension. That
   errs towards releasing rather than missing a change the bundle ships.

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ItemInReviewError } from '../src/chrome-web-store';
 import { createExtensionPlugin } from '../src/plugins/extension';
 
 let root: string;
@@ -156,6 +157,77 @@ describe('prepare', () => {
     expect(logger.log).toHaveBeenCalledWith(
       'Existing Chrome Web Store submission is pending review',
     );
+  });
+
+  it('cancels the review an upload refusal names, then uploads again', async () => {
+    const calls: string[] = [];
+    const refused = new ItemInReviewError('You may not edit an item that is in review');
+    const { plugin, wasReviewCancelled, options } = setup({
+      wait: vi.fn(async () => {
+        calls.push('wait');
+      }),
+      store: createStore({
+        hasPendingReview: vi.fn(async () => {
+          calls.push('status');
+          return false;
+        }),
+        cancelPendingSubmission: vi.fn(async () => {
+          calls.push('cancel');
+          return true;
+        }),
+        upload: vi
+          .fn(async () => {
+            calls.push('upload');
+          })
+          .mockImplementationOnce(async () => {
+            calls.push('upload');
+            throw refused;
+          })
+          .mockImplementationOnce(async () => {
+            calls.push('upload');
+            throw refused;
+          }),
+      }),
+    });
+
+    await plugin.prepare({}, { logger, nextRelease } as never);
+
+    expect(calls).toEqual(['status', 'upload', 'cancel', 'upload', 'wait', 'upload']);
+    expect(options.wait).toHaveBeenCalledWith(10_000);
+    expect(wasReviewCancelled()).toBe(true);
+  });
+
+  it('keeps an upload refusal when no review was left to cancel', async () => {
+    const refused = new ItemInReviewError('an item that is in review');
+    const store = createStore({
+      cancelPendingSubmission: vi.fn(async () => false),
+      upload: vi.fn(async () => {
+        throw refused;
+      }),
+    });
+    const { plugin } = setup({ store, wait: vi.fn(async () => {}) });
+
+    await expect(plugin.prepare({}, { logger, nextRelease } as never)).rejects.toBe(
+      refused,
+    );
+    expect(store.upload).toHaveBeenCalledOnce();
+  });
+
+  it('gives up after three uploads refused while the cancel settles', async () => {
+    const refused = new ItemInReviewError('an item that is in review');
+    const store = createStore({
+      hasPendingReview: vi.fn(async () => true),
+      upload: vi.fn(async () => {
+        throw refused;
+      }),
+    });
+    const { plugin } = setup({ store, wait: vi.fn(async () => {}) });
+
+    await expect(plugin.prepare({}, { logger, nextRelease } as never)).rejects.toBe(
+      refused,
+    );
+    expect(store.cancelPendingSubmission).toHaveBeenCalledOnce();
+    expect(store.upload).toHaveBeenCalledTimes(3);
   });
 
   it('stops before upload when cancellation fails', async () => {

@@ -2322,9 +2322,9 @@ var require_timers = __commonJS({
        * before the specified function or code is executed.
        * @param {*} arg
        */
-      constructor(callback2, delay, arg) {
+      constructor(callback2, delay2, arg) {
         this._onTimeout = callback2;
-        this._idleTimeout = delay;
+        this._idleTimeout = delay2;
         this._timerArg = arg;
         this.refresh();
       }
@@ -2369,8 +2369,8 @@ var require_timers = __commonJS({
        * when the timer expires.
        * @returns {NodeJS.Timeout|FastTimer}
        */
-      setTimeout(callback2, delay, arg) {
-        return delay <= RESOLUTION_MS ? setTimeout(callback2, delay, arg) : new FastTimer(callback2, delay, arg);
+      setTimeout(callback2, delay2, arg) {
+        return delay2 <= RESOLUTION_MS ? setTimeout(callback2, delay2, arg) : new FastTimer(callback2, delay2, arg);
       },
       /**
        * The clearTimeout method cancels an instantiated Timer previously created
@@ -2396,8 +2396,8 @@ var require_timers = __commonJS({
        * when the timer expires.
        * @returns {FastTimer}
        */
-      setFastTimeout(callback2, delay, arg) {
-        return new FastTimer(callback2, delay, arg);
+      setFastTimeout(callback2, delay2, arg) {
+        return new FastTimer(callback2, delay2, arg);
       },
       /**
        * The clearTimeout method cancels an instantiated FastTimer previously
@@ -2423,8 +2423,8 @@ var require_timers = __commonJS({
        * @deprecated
        * @param {number} [delay=0] The delay in milliseconds to add to the now value.
        */
-      tick(delay = 0) {
-        fastNow += delay - RESOLUTION_MS + 1;
+      tick(delay2 = 0) {
+        fastNow += delay2 - RESOLUTION_MS + 1;
         onTick();
         onTick();
       },
@@ -5819,21 +5819,21 @@ var require_client_h1 = __commonJS({
         this.connection = "";
         this.maxResponseSize = client[kMaxResponseSize];
       }
-      setTimeout(delay, type) {
-        if (delay !== this.timeoutValue || type & USE_FAST_TIMER ^ this.timeoutType & USE_FAST_TIMER) {
+      setTimeout(delay2, type) {
+        if (delay2 !== this.timeoutValue || type & USE_FAST_TIMER ^ this.timeoutType & USE_FAST_TIMER) {
           if (this.timeout) {
             timers.clearTimeout(this.timeout);
             this.timeout = null;
           }
-          if (delay) {
+          if (delay2) {
             if (type & USE_FAST_TIMER) {
-              this.timeout = timers.setFastTimeout(onParserTimeout, delay, new WeakRef(this));
+              this.timeout = timers.setFastTimeout(onParserTimeout, delay2, new WeakRef(this));
             } else {
-              this.timeout = setTimeout(onParserTimeout, delay, new WeakRef(this));
+              this.timeout = setTimeout(onParserTimeout, delay2, new WeakRef(this));
               this.timeout.unref();
             }
           }
-          this.timeoutValue = delay;
+          this.timeoutValue = delay2;
         } else if (this.timeout) {
           if (this.timeout.refresh) {
             this.timeout.refresh();
@@ -10595,7 +10595,7 @@ var require_mock_utils = __commonJS({
       if (mockDispatch2.data.callback) {
         mockDispatch2.data = { ...mockDispatch2.data, ...mockDispatch2.data.callback(opts) };
       }
-      const { data: { statusCode, data, headers, trailers, error: error2 }, delay, persist } = mockDispatch2;
+      const { data: { statusCode, data, headers, trailers, error: error2 }, delay: delay2, persist } = mockDispatch2;
       const { timesInvoked, times } = mockDispatch2;
       mockDispatch2.consumed = !persist && timesInvoked >= times;
       mockDispatch2.pending = timesInvoked < times;
@@ -10604,10 +10604,10 @@ var require_mock_utils = __commonJS({
         handler.onError(error2);
         return true;
       }
-      if (typeof delay === "number" && delay > 0) {
+      if (typeof delay2 === "number" && delay2 > 0) {
         setTimeout(() => {
           handleReply(this[kDispatches]);
-        }, delay);
+        }, delay2);
       } else {
         handleReply(this[kDispatches]);
       }
@@ -17973,7 +17973,7 @@ var require_util8 = __commonJS({
       }
       return true;
     }
-    function delay(ms) {
+    function delay2(ms) {
       return new Promise((resolve6) => {
         setTimeout(resolve6, ms).unref();
       });
@@ -17981,7 +17981,7 @@ var require_util8 = __commonJS({
     module2.exports = {
       isValidLastEventId,
       isASCIINumber,
-      delay
+      delay: delay2
     };
   }
 });
@@ -18228,7 +18228,7 @@ var require_eventsource = __commonJS({
     var { parseMIMEType } = require_data_url();
     var { createFastMessageEvent } = require_events();
     var { isNetworkError } = require_response();
-    var { delay } = require_util8();
+    var { delay: delay2 } = require_util8();
     var { kEnumerableProperty } = require_util();
     var { environmentSettingsObject } = require_util2();
     var experimentalWarned = false;
@@ -18399,7 +18399,7 @@ var require_eventsource = __commonJS({
         if (this.#readyState === CLOSED) return;
         this.#readyState = CONNECTING;
         this.dispatchEvent(new Event("error"));
-        await delay(this.#state.reconnectionTime);
+        await delay2(this.#state.reconnectionTime);
         if (this.#readyState !== CONNECTING) return;
         if (this.#state.lastEventId.length) {
           this.#request.headersList.set("last-event-id", this.#state.lastEventId, true);
@@ -22558,7 +22558,7 @@ var require_lodash = __commonJS({
         var defer = baseRest2(function(func, args) {
           return baseDelay(func, 1, args);
         });
-        var delay = baseRest2(function(func, wait, args) {
+        var delay2 = baseRest2(function(func, wait, args) {
           return baseDelay(func, toNumber2(wait) || 0, args);
         });
         function flip(func) {
@@ -23672,7 +23672,7 @@ var require_lodash = __commonJS({
         lodash.defaults = defaults;
         lodash.defaultsDeep = defaultsDeep;
         lodash.defer = defer;
-        lodash.delay = delay;
+        lodash.delay = delay2;
         lodash.difference = difference;
         lodash.differenceBy = differenceBy;
         lodash.differenceWith = differenceWith;
@@ -24256,9 +24256,9 @@ var require_error = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/package.json
+// node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/package.json
 var require_package = __commonJS({
-  "node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/package.json"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/package.json"(exports2, module2) {
     module2.exports = {
       name: "@semantic-release/changelog",
       description: "semantic-release plugin to create or update a changelog file",
@@ -24360,9 +24360,9 @@ var require_package = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/definitions/errors.js
+// node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/definitions/errors.js
 var require_errors2 = __commonJS({
-  "node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/definitions/errors.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/definitions/errors.js"(exports2, module2) {
     "use strict";
     var pkg4 = require_package();
     var [homepage] = pkg4.homepage.split("#");
@@ -24388,9 +24388,9 @@ Your configuration for the \`changelogTitle\` option is \`${changelogTitle}\`.`
   }
 });
 
-// node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/get-error.js
+// node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/get-error.js
 var require_get_error = __commonJS({
-  "node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/get-error.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/get-error.js"(exports2, module2) {
     "use strict";
     var SemanticReleaseError2 = require_error();
     var ERROR_DEFINITIONS = require_errors2();
@@ -24401,9 +24401,9 @@ var require_get_error = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/resolve-config.js
+// node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/resolve-config.js
 var require_resolve_config = __commonJS({
-  "node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/resolve-config.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/resolve-config.js"(exports2, module2) {
     "use strict";
     var { isNil: isNil2 } = require_lodash();
     module2.exports = ({ changelogFile, changelogTitle }) => ({
@@ -24413,9 +24413,9 @@ var require_resolve_config = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/verify.js
+// node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/verify.js
 var require_verify = __commonJS({
-  "node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/verify.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/verify.js"(exports2, module2) {
     "use strict";
     var { isString: isString2, isNil: isNil2 } = require_lodash();
     var AggregateError3 = require_aggregate_error();
@@ -26654,9 +26654,9 @@ var require_lib = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/prepare.js
+// node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/prepare.js
 var require_prepare = __commonJS({
-  "node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/lib/prepare.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/lib/prepare.js"(exports2, module2) {
     "use strict";
     var path20 = __require("path");
     var { readFile: readFile4, writeFile: writeFile3, ensureFile } = require_lib();
@@ -26685,9 +26685,9 @@ ${content}` : content);
   }
 });
 
-// node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/index.js
+// node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/index.js
 var require_changelog = __commonJS({
-  "node_modules/.pnpm/@semantic-release+changelog@6.0.3_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/changelog/index.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+changelog_eab8b021cf540f5bf56f5b28e1d985b2/node_modules/@semantic-release/changelog/index.js"(exports2, module2) {
     "use strict";
     var { defaultTo: defaultTo2, castArray: castArray2 } = require_lodash();
     var verifyChangelog = require_verify();
@@ -26713,9 +26713,9 @@ var require_changelog = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/package.json
+// node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/package.json
 var require_package2 = __commonJS({
-  "node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/package.json"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/package.json"(exports2, module2) {
     module2.exports = {
       name: "@semantic-release/git",
       description: "semantic-release plugin to commit release assets to the project's git repository",
@@ -26825,9 +26825,9 @@ var require_package2 = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/definitions/errors.js
+// node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/definitions/errors.js
 var require_errors3 = __commonJS({
-  "node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/definitions/errors.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/definitions/errors.js"(exports2, module2) {
     "use strict";
     var pkg4 = require_package2();
     var [homepage] = pkg4.homepage.split("#");
@@ -26851,9 +26851,9 @@ Your configuration for the \`successComment\` option is \`${message}\`.`
   }
 });
 
-// node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/get-error.js
+// node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/get-error.js
 var require_get_error2 = __commonJS({
-  "node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/get-error.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/get-error.js"(exports2, module2) {
     "use strict";
     var SemanticReleaseError2 = require_error();
     var ERROR_DEFINITIONS = require_errors3();
@@ -26864,9 +26864,9 @@ var require_get_error2 = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/resolve-config.js
+// node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/resolve-config.js
 var require_resolve_config2 = __commonJS({
-  "node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/resolve-config.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/resolve-config.js"(exports2, module2) {
     "use strict";
     var { isNil: isNil2, castArray: castArray2 } = require_lodash();
     module2.exports = ({ assets, message }) => ({
@@ -26876,9 +26876,9 @@ var require_resolve_config2 = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/verify.js
+// node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/verify.js
 var require_verify2 = __commonJS({
-  "node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/verify.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/verify.js"(exports2, module2) {
     "use strict";
     var { isString: isString2, isNil: isNil2, isArray: isArray2, isPlainObject: isPlainObject6 } = require_lodash();
     var AggregateError3 = require_aggregate_error();
@@ -32522,9 +32522,9 @@ var require_execa = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/git.js
+// node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/git.js
 var require_git = __commonJS({
-  "node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/git.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/git.js"(exports2, module2) {
     "use strict";
     var execa3 = require_execa();
     var debug20 = require_src()("semantic-release:git");
@@ -32548,9 +32548,9 @@ var require_git = __commonJS({
   }
 });
 
-// node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/prepare.js
+// node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/prepare.js
 var require_prepare2 = __commonJS({
-  "node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/lib/prepare.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/lib/prepare.js"(exports2, module2) {
     "use strict";
     var { isPlainObject: isPlainObject6, isArray: isArray2, template: template2, castArray: castArray2, uniq: uniq2 } = require_lodash();
     var micromatch3 = require_micromatch();
@@ -32609,9 +32609,9 @@ ${nextRelease.notes}`,
   }
 });
 
-// node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/index.js
+// node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/index.js
 var require_git2 = __commonJS({
-  "node_modules/.pnpm/@semantic-release+git@10.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/git/index.js"(exports2, module2) {
+  "node_modules/.pnpm/@semantic-release+git@10.0._e19ec213019e02ef12128e12dbe371ad/node_modules/@semantic-release/git/index.js"(exports2, module2) {
     "use strict";
     var { defaultTo: defaultTo2, castArray: castArray2 } = require_lodash();
     var verifyGit = require_verify2();
@@ -34235,9 +34235,9 @@ var require_timers2 = __commonJS({
        * before the specified function or code is executed.
        * @param {*} arg
        */
-      constructor(callback2, delay, arg) {
+      constructor(callback2, delay2, arg) {
         this._onTimeout = callback2;
-        this._idleTimeout = delay;
+        this._idleTimeout = delay2;
         this._timerArg = arg;
         this.refresh();
       }
@@ -34282,8 +34282,8 @@ var require_timers2 = __commonJS({
        * when the timer expires.
        * @returns {NodeJS.Timeout|FastTimer}
        */
-      setTimeout(callback2, delay, arg) {
-        return delay <= RESOLUTION_MS ? setTimeout(callback2, delay, arg) : new FastTimer(callback2, delay, arg);
+      setTimeout(callback2, delay2, arg) {
+        return delay2 <= RESOLUTION_MS ? setTimeout(callback2, delay2, arg) : new FastTimer(callback2, delay2, arg);
       },
       /**
        * The clearTimeout method cancels an instantiated Timer previously created
@@ -34309,8 +34309,8 @@ var require_timers2 = __commonJS({
        * when the timer expires.
        * @returns {FastTimer}
        */
-      setFastTimeout(callback2, delay, arg) {
-        return new FastTimer(callback2, delay, arg);
+      setFastTimeout(callback2, delay2, arg) {
+        return new FastTimer(callback2, delay2, arg);
       },
       /**
        * The clearTimeout method cancels an instantiated FastTimer previously
@@ -34336,8 +34336,8 @@ var require_timers2 = __commonJS({
        * @deprecated
        * @param {number} [delay=0] The delay in milliseconds to add to the now value.
        */
-      tick(delay = 0) {
-        fastNow += delay - RESOLUTION_MS + 1;
+      tick(delay2 = 0) {
+        fastNow += delay2 - RESOLUTION_MS + 1;
         onTick();
         onTick();
       },
@@ -40820,21 +40820,21 @@ var require_client_h12 = __commonJS({
         this.connection = "";
         this.maxResponseSize = client[kMaxResponseSize];
       }
-      setTimeout(delay, type) {
-        if (delay !== this.timeoutValue || type & USE_FAST_TIMER ^ this.timeoutType & USE_FAST_TIMER) {
+      setTimeout(delay2, type) {
+        if (delay2 !== this.timeoutValue || type & USE_FAST_TIMER ^ this.timeoutType & USE_FAST_TIMER) {
           if (this.timeout) {
             timers.clearTimeout(this.timeout);
             this.timeout = null;
           }
-          if (delay) {
+          if (delay2) {
             if (type & USE_FAST_TIMER) {
-              this.timeout = timers.setFastTimeout(onParserTimeout, delay, this.timeoutWeakRef);
+              this.timeout = timers.setFastTimeout(onParserTimeout, delay2, this.timeoutWeakRef);
             } else {
-              this.timeout = setTimeout(onParserTimeout, delay, this.timeoutWeakRef);
+              this.timeout = setTimeout(onParserTimeout, delay2, this.timeoutWeakRef);
               this.timeout?.unref();
             }
           }
-          this.timeoutValue = delay;
+          this.timeoutValue = delay2;
         } else if (this.timeout) {
           if (this.timeout.refresh) {
             this.timeout.refresh();
@@ -46983,7 +46983,7 @@ var require_mock_utils2 = __commonJS({
       if (mockDispatch2.data.callback) {
         mockDispatch2.data = { ...mockDispatch2.data, ...mockDispatch2.data.callback(opts) };
       }
-      const { data: { statusCode, data, headers, trailers, error: error2 }, delay, persist } = mockDispatch2;
+      const { data: { statusCode, data, headers, trailers, error: error2 }, delay: delay2, persist } = mockDispatch2;
       const { timesInvoked, times } = mockDispatch2;
       mockDispatch2.consumed = !persist && timesInvoked >= times;
       mockDispatch2.pending = timesInvoked < times;
@@ -47006,11 +47006,11 @@ var require_mock_utils2 = __commonJS({
         handler.onError(err);
       }
       handler.onConnect?.(abort, null);
-      if (typeof delay === "number" && delay > 0) {
+      if (typeof delay2 === "number" && delay2 > 0) {
         timer = setTimeout(() => {
           timer = null;
           handleReply(this[kDispatches]);
-        }, delay);
+        }, delay2);
       } else {
         handleReply(this[kDispatches]);
       }
@@ -147580,7 +147580,7 @@ var git = __toESM(require_git2(), 1);
 import path19 from "node:path";
 import process19 from "node:process";
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/index.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/index.js
 var github_exports = {};
 __export(github_exports, {
   addChannel: () => addChannel2,
@@ -150928,7 +150928,7 @@ var AggregateError2 = class extends Error {
   }
 };
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/parse-github-url.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/parse-github-url.js
 function parseGitHubUrl(repositoryUrl) {
   const [match, auth2, host2, path20] = /^(?!.+:\/\/)(?:(?<auth>.*)@)?(?<host>.*?):(?<path>.*)$/.exec(
     repositoryUrl
@@ -150945,7 +150945,7 @@ function parseGitHubUrl(repositoryUrl) {
   }
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/resolve-config.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/resolve-config.js
 function resolveConfig({
   githubUrl,
   githubApiUrl,
@@ -150991,7 +150991,7 @@ function resolveConfig({
   };
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/package.json
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/package.json
 var package_default = {
   name: "@semantic-release/github",
   description: "semantic-release plugin to publish a GitHub release and comment on released Pull Requests/Issues",
@@ -151125,7 +151125,7 @@ var package_default = {
   packageManager: "npm@12.0.2"
 };
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/octokit.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/octokit.js
 import { createRequire } from "node:module";
 
 // node_modules/.pnpm/universal-user-agent@7.0.3/node_modules/universal-user-agent/index.js
@@ -153105,10 +153105,10 @@ function omit4(obj, ...keys2) {
   return ret;
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/octokit.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/octokit.js
 var import_undici2 = __toESM(require_undici2(), 1);
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/definitions/retry.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/definitions/retry.js
 var RETRY_CONF = {
   // By default, Octokit does not retry on 404s.
   // But we want to retry on 404s to account for replication lag.
@@ -153116,10 +153116,10 @@ var RETRY_CONF = {
   retries: 3
 };
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/definitions/throttle.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/definitions/throttle.js
 var THROTTLE_CONF = {};
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/octokit.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/octokit.js
 var require2 = createRequire(import.meta.url);
 var pkg = package_default;
 var onRetry = (retryAfter, options2, octokit, retryCount) => {
@@ -153177,7 +153177,7 @@ var SemanticReleaseError = class extends Error {
   }
 };
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/definitions/errors.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/definitions/errors.js
 var errors_exports = {};
 __export(errors_exports, {
   EGHNOPERMISSION: () => EGHNOPERMISSION,
@@ -153424,13 +153424,13 @@ Your configuration for the \`discussionCategoryName\` option is \`${stringify(
   };
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/get-error.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/get-error.js
 function getError(code, ctx = {}) {
   const { message, details } = errors_exports[code](ctx);
   return new SemanticReleaseError(message, code, details);
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/verify.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/verify.js
 var isNonEmptyString = (value) => isString_default(value) && value.trim();
 var oneOf = (enumArray) => (value) => enumArray.includes(value);
 var isStringOrStringArray = (value) => isNonEmptyString(value) || isArray_default(value) && value.every((string) => isNonEmptyString(string));
@@ -153534,15 +153534,15 @@ async function verify(pluginConfig, context, { Octokit: Octokit2 }) {
   }
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/add-channel.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/add-channel.js
 var import_debug4 = __toESM(require_src(), 1);
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/definitions/constants.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/definitions/constants.js
 var ISSUE_ID = "<!-- semantic-release:github -->";
 var RELEASE_NAME = "GitHub release";
 var RELEASE_FAIL_LABEL = "semantic-release";
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/is-prerelease.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/is-prerelease.js
 function isPrerelease({ type, main, prerelease: prerelease3 }) {
   if (prerelease3 === false) {
     return false;
@@ -153550,7 +153550,7 @@ function isPrerelease({ type, main, prerelease: prerelease3 }) {
   return type === "prerelease" || type === "release" && !main || typeof prerelease3 == "string" || prerelease3 === true;
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/add-channel.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/add-channel.js
 var debug5 = (0, import_debug4.default)("semantic-release:github");
 async function addChannel(pluginConfig, context, { Octokit: Octokit2 }) {
   const {
@@ -153612,7 +153612,7 @@ async function addChannel(pluginConfig, context, { Octokit: Octokit2 }) {
   return { url, name: RELEASE_NAME };
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/publish.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/publish.js
 import { resolve as resolve4, basename as basename3, extname } from "node:path";
 import { stat as stat3, readFile } from "node:fs/promises";
 
@@ -154796,10 +154796,10 @@ var Mime_default = Mime;
 // node_modules/.pnpm/mime@4.1.0/node_modules/mime/dist/src/index.js
 var src_default = new Mime_default(standard_default, other_default)._freeze();
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/publish.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/publish.js
 var import_debug6 = __toESM(require_src(), 1);
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/glob-assets.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/glob-assets.js
 import { basename as basename2, resolve as resolve3 } from "node:path";
 var import_dir_glob = __toESM(require_dir_glob(), 1);
 
@@ -155577,7 +155577,7 @@ async function glob(globInput, options2) {
   return crawler ? formatPaths(await crawler.withPromise(), relative3) : [];
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/glob-assets.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/glob-assets.js
 var import_debug5 = __toESM(require_src(), 1);
 var debug6 = (0, import_debug5.default)("semantic-release:github");
 async function globAssets({ cwd }, assets) {
@@ -155622,12 +155622,12 @@ async function globAssets({ cwd }, assets) {
   );
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/is-latest-release.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/is-latest-release.js
 function isLatestRelease({ type, main }) {
   return type === "release" && main ? "true" : "false";
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/publish.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/publish.js
 var debug7 = (0, import_debug6.default)("semantic-release:github");
 async function publish(pluginConfig, context, { Octokit: Octokit2 }) {
   const {
@@ -155915,11 +155915,11 @@ async function pFilter(iterable, filterer, options2) {
   return values.filter((value) => Boolean(value[0])).map((value) => value[1]);
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/success.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/success.js
 var import_issue_parser = __toESM(require_issue_parser(), 1);
 var import_debug7 = __toESM(require_src(), 1);
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/get-success-comment.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/get-success-comment.js
 var HOME_URL = "https://github.com/semantic-release/semantic-release";
 var linkify2 = (releaseInfo) => `${releaseInfo.url ? `[${releaseInfo.name}](${releaseInfo.url})` : `\`${releaseInfo.name}\``}`;
 function getSuccessComment(issue2, releaseInfos, nextRelease) {
@@ -155931,7 +155931,7 @@ ${releaseInfos.map((releaseInfo) => `- ${linkify2(releaseInfo)}`).join("\n")}`}`
 Your **[semantic-release](${HOME_URL})** bot :package::rocket:`;
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/find-sr-issues.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/find-sr-issues.js
 var find_sr_issues_default = async (octokit, logger, labels, owner2, repo) => {
   let issues = [];
   const {
@@ -155966,7 +155966,7 @@ var loadGetSRIssuesQuery = `#graphql
   }
 `;
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/get-release-links.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/get-release-links.js
 var linkify3 = (releaseInfo) => `${releaseInfo.url ? releaseInfo.url.startsWith("http") ? `[${releaseInfo.name}](${releaseInfo.url})` : `${releaseInfo.name}: \`${releaseInfo.url}\`` : `\`${releaseInfo.name}\``}`;
 var filterReleases = (releaseInfos) => releaseInfos.filter(
   (releaseInfo) => releaseInfo.name && releaseInfo.name !== RELEASE_NAME
@@ -155976,7 +155976,7 @@ function getReleaseLinks(releaseInfos) {
 ${filterReleases(releaseInfos).map((releaseInfo) => `- ${linkify3(releaseInfo)}`).join("\n")}` : ""}`;
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/success.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/success.js
 var debug8 = (0, import_debug7.default)("semantic-release:github");
 async function success(pluginConfig, context, { Octokit: Octokit2 }) {
   const {
@@ -156477,10 +156477,10 @@ function buildIssuesOrPRsFromResponseNode(responseNodes) {
   return resultArray;
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/fail.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/fail.js
 var import_debug8 = __toESM(require_src(), 1);
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/get-fail-comment.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/get-fail-comment.js
 var HOME_URL2 = "https://github.com/semantic-release/semantic-release";
 var FAQ_URL = `${HOME_URL2}/blob/master/docs/support/FAQ.md`;
 var GET_HELP_URL = `${HOME_URL2}#get-help`;
@@ -156518,7 +156518,7 @@ Good luck with your project \u2728
 Your **[semantic-release](${HOME_URL2})** bot :package::rocket:`;
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/lib/fail.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/lib/fail.js
 var debug9 = (0, import_debug8.default)("semantic-release:github");
 async function fail(pluginConfig, context, { Octokit: Octokit2 }) {
   const {
@@ -156599,7 +156599,7 @@ ${ISSUE_ID}`,
   }
 }
 
-// node_modules/.pnpm/@semantic-release+github@12.0.10_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/github/index.js
+// node_modules/.pnpm/@semantic-release+github@12_6bad61f9f767ac8576724a520e6d3d7e/node_modules/@semantic-release/github/index.js
 var verified;
 async function verifyConditions(pluginConfig, context, { Octokit: Octokit2 = SemanticReleaseOctokit } = {}) {
   const { options: options2 } = context;
@@ -171698,6 +171698,9 @@ var API_ROOT = "https://chromewebstore.googleapis.com";
 var IAM_CREDENTIALS = "https://iamcredentials.googleapis.com/v1";
 var STORE_SCOPE = "https://www.googleapis.com/auth/chromewebstore";
 var NO_SUBMISSION_STATUSES = /* @__PURE__ */ new Set([400, 404, 409, 412]);
+var ItemInReviewError = class extends Error {
+};
+var IN_REVIEW = /\bin review\b/iu;
 var CancellationError = class extends Error {
   constructor(message, status) {
     super(message);
@@ -171741,8 +171744,10 @@ function createChromeWebStore(credentials, createClient = chromeWebstoreUpload) 
         );
       }
     },
-    async hasPendingReview() {
+    async hasPendingReview(log2) {
       const status = await client.get(await getToken());
+      const { publicKey: _publicKey, ...shown } = status;
+      log2?.(`Chrome Web Store status: ${JSON.stringify(shown)}`);
       return status.submittedItemRevisionStatus?.state === "PENDING_REVIEW";
     },
     async cancelPendingSubmission() {
@@ -171777,11 +171782,17 @@ function createChromeWebStore(credentials, createClient = chromeWebstoreUpload) 
       }
     },
     async upload(packagePath) {
-      const result = await client.uploadExisting(
-        packagePath,
-        await getToken(),
-        UPLOAD_WAIT_SECONDS
-      );
+      let result;
+      try {
+        result = await client.uploadExisting(
+          packagePath,
+          await getToken(),
+          UPLOAD_WAIT_SECONDS
+        );
+      } catch (error2) {
+        if (IN_REVIEW.test(describe(error2))) throw new ItemInReviewError(describe(error2));
+        throw error2;
+      }
       if (result.uploadState !== "SUCCEEDED") {
         throw new Error(
           `Chrome Web Store upload ended in state ${result.uploadState}. Check the item in the developer dashboard.`
@@ -171790,7 +171801,8 @@ function createChromeWebStore(credentials, createClient = chromeWebstoreUpload) 
     },
     async submit() {
       const result = await client.publish("default", await getToken());
-      return result.state;
+      const { state } = result;
+      return typeof state === "string" ? state : `no state in ${JSON.stringify(result)}`;
     }
   };
 }
@@ -174953,10 +174965,10 @@ function* filterRevertedCommitsSync(commits) {
   yield* filter.flush();
 }
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/index.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/index.js
 var import_debug17 = __toESM(require_src(), 1);
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/load-parser-config.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/load-parser-config.js
 import { dirname as dirname4 } from "node:path";
 import { fileURLToPath as fileURLToPath14 } from "node:url";
 
@@ -175214,7 +175226,7 @@ function createPreset(config) {
   };
 }
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/load-parser-config.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/load-parser-config.js
 var load_parser_config_default = async ({ preset, config, parserOpts, presetConfig }, { cwd }) => {
   let loadedConfig;
   const __dirname4 = dirname4(fileURLToPath14(import.meta.url));
@@ -175229,14 +175241,14 @@ var load_parser_config_default = async ({ preset, config, parserOpts, presetConf
   return { ...loadedConfig.parser, ...parserOpts };
 };
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/load-release-rules.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/load-release-rules.js
 import { dirname as dirname5 } from "node:path";
 import { fileURLToPath as fileURLToPath15 } from "node:url";
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/default-release-types.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/default-release-types.js
 var default_release_types_default = ["major", "premajor", "minor", "preminor", "patch", "prepatch", "prerelease"];
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/load-release-rules.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/load-release-rules.js
 var load_release_rules_default = async ({ releaseRules }, { cwd }) => {
   let loadedReleaseRules;
   const __dirname4 = dirname5(fileURLToPath15(import.meta.url));
@@ -175258,14 +175270,14 @@ var load_release_rules_default = async ({ releaseRules }, { cwd }) => {
   return loadedReleaseRules;
 };
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/analyze-commit.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/analyze-commit.js
 var import_micromatch2 = __toESM(require_micromatch(), 1);
 var import_debug16 = __toESM(require_src(), 1);
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/compare-release-types.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/compare-release-types.js
 var compare_release_types_default = (currentReleaseType, releaseType) => !currentReleaseType || default_release_types_default.indexOf(releaseType) < default_release_types_default.indexOf(currentReleaseType);
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/analyze-commit.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/analyze-commit.js
 var debug17 = (0, import_debug16.default)("semantic-release:commit-analyzer");
 var analyze_commit_default = (releaseRules, commit) => {
   let releaseType;
@@ -175301,7 +175313,7 @@ var analyze_commit_default = (releaseRules, commit) => {
   return releaseType;
 };
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/lib/default-release-rules.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/lib/default-release-rules.js
 var default_release_rules_default = [
   { breaking: true, release: "major" },
   { revert: true, release: "patch" },
@@ -175332,7 +175344,7 @@ var default_release_rules_default = [
   { type: "FIX", release: "patch" }
 ];
 
-// node_modules/.pnpm/@semantic-release+commit-analyzer@13.0.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/commit-analyzer/index.js
+// node_modules/.pnpm/@semantic-release+commit-an_2d6ce254fcfa0f396ff5c53a1173b7e9/node_modules/@semantic-release/commit-analyzer/index.js
 var debug18 = (0, import_debug17.default)("semantic-release:commit-analyzer");
 async function analyzeCommits(pluginConfig, context) {
   const { commits, logger } = context;
@@ -175381,7 +175393,7 @@ async function analyzeCommits(pluginConfig, context) {
   return releaseType;
 }
 
-// node_modules/.pnpm/@semantic-release+release-notes-generator@14.1.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/release-notes-generator/index.js
+// node_modules/.pnpm/@semantic-release+release-n_cabb38b44052f7826c0ccddeb3e76883/node_modules/@semantic-release/release-notes-generator/index.js
 import { format as format4 } from "url";
 
 // node_modules/.pnpm/conventional-changelog-writer@8.4.0/node_modules/conventional-changelog-writer/dist/commit.js
@@ -175838,7 +175850,7 @@ async function writeChangelogString(commits, context, options2) {
   return changelog2;
 }
 
-// node_modules/.pnpm/@semantic-release+release-notes-generator@14.1.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/release-notes-generator/wrappers/conventional-changelog-writer.js
+// node_modules/.pnpm/@semantic-release+release-n_cabb38b44052f7826c0ccddeb3e76883/node_modules/@semantic-release/release-notes-generator/wrappers/conventional-changelog-writer.js
 var conventional_changelog_writer_default = writeChangelogString;
 
 // node_modules/.pnpm/read-package-up@11.0.0/node_modules/read-package-up/index.js
@@ -175881,10 +175893,10 @@ async function readPackageUp2(options2) {
   };
 }
 
-// node_modules/.pnpm/@semantic-release+release-notes-generator@14.1.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/release-notes-generator/index.js
+// node_modules/.pnpm/@semantic-release+release-n_cabb38b44052f7826c0ccddeb3e76883/node_modules/@semantic-release/release-notes-generator/index.js
 var import_debug18 = __toESM(require_src(), 1);
 
-// node_modules/.pnpm/@semantic-release+release-notes-generator@14.1.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/release-notes-generator/lib/load-changelog-config.js
+// node_modules/.pnpm/@semantic-release+release-n_cabb38b44052f7826c0ccddeb3e76883/node_modules/@semantic-release/release-notes-generator/lib/load-changelog-config.js
 import { dirname as dirname6 } from "node:path";
 import { fileURLToPath as fileURLToPath17 } from "node:url";
 var load_changelog_config_default = async ({ preset, config, parserOpts, writerOpts, presetConfig }, { cwd }) => {
@@ -175905,7 +175917,7 @@ var load_changelog_config_default = async ({ preset, config, parserOpts, writerO
   };
 };
 
-// node_modules/.pnpm/@semantic-release+release-notes-generator@14.1.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/release-notes-generator/lib/hosts-config.js
+// node_modules/.pnpm/@semantic-release+release-n_cabb38b44052f7826c0ccddeb3e76883/node_modules/@semantic-release/release-notes-generator/lib/hosts-config.js
 var hosts_config_default = {
   github: {
     hostname: "github.com",
@@ -175962,7 +175974,7 @@ var hosts_config_default = {
   }
 };
 
-// node_modules/.pnpm/@semantic-release+release-notes-generator@14.1.1_semantic-release@25.0.9_typescript@5.9.3_/node_modules/@semantic-release/release-notes-generator/index.js
+// node_modules/.pnpm/@semantic-release+release-n_cabb38b44052f7826c0ccddeb3e76883/node_modules/@semantic-release/release-notes-generator/index.js
 var debug19 = (0, import_debug18.default)("semantic-release:release-notes-generator");
 async function generateNotes(pluginConfig, context) {
   const { commits, lastRelease, nextRelease, options: options2, cwd } = context;
@@ -176502,6 +176514,7 @@ function createCommitFilterPlugin({
 var import_semver10 = __toESM(require_semver2(), 1);
 import { readdir as readdir4, stat as stat4 } from "node:fs/promises";
 import path18 from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 // src/version-files.ts
 import { readFile as readFile3, writeFile as writeFile2 } from "node:fs/promises";
@@ -176535,6 +176548,20 @@ async function readJson(file) {
 }
 
 // src/plugins/extension.ts
+var UPLOAD_ATTEMPTS_AFTER_CANCEL = 3;
+var UPLOAD_RETRY_MILLISECONDS = 1e4;
+async function uploadAfterCancel(store, packagePath, wait) {
+  for (let attempt2 = 1; ; attempt2 += 1) {
+    try {
+      await store.upload(packagePath);
+      return;
+    } catch (error2) {
+      if (!(error2 instanceof ItemInReviewError) || attempt2 >= UPLOAD_ATTEMPTS_AFTER_CANCEL)
+        throw error2;
+      await wait(UPLOAD_RETRY_MILLISECONDS);
+    }
+  }
+}
 function createExtensionPlugin(options2) {
   const { repositoryRoot, packageJson, store } = options2;
   const versionFiles = options2.manifest === void 0 ? [packageJson] : [packageJson, options2.manifest];
@@ -176581,8 +176608,7 @@ function createExtensionPlugin(options2) {
         display
       );
       if (store) {
-        if (await store.hasPendingReview()) {
-          logger.log("Existing Chrome Web Store submission is pending review");
+        const cancelReview = async () => {
           logger.log("Cancelling previous submission");
           reviewCancelled = await store.cancelPendingSubmission();
           if (reviewCancelled) {
@@ -176591,9 +176617,26 @@ function createExtensionPlugin(options2) {
             logger.log("Previous review completed before cancellation");
           }
           logger.log("Continuing with new release");
+        };
+        if (await store.hasPendingReview((message) => logger.log(message))) {
+          logger.log("Existing Chrome Web Store submission is pending review");
+          await cancelReview();
         }
         logger.log("Uploading %s to the Chrome Web Store", display(packagePath));
-        await store.upload(packagePath);
+        const wait = options2.wait ?? delay;
+        if (reviewCancelled) {
+          await uploadAfterCancel(store, packagePath, wait);
+        } else {
+          try {
+            await store.upload(packagePath);
+          } catch (error2) {
+            if (!(error2 instanceof ItemInReviewError)) throw error2;
+            logger.log("The Chrome Web Store refused the upload: %s", error2.message);
+            await cancelReview();
+            if (!reviewCancelled) throw error2;
+            await uploadAfterCancel(store, packagePath, wait);
+          }
+        }
         logger.success("Uploaded version %s as a draft", nextRelease.version);
         storeResult = "draft";
       }

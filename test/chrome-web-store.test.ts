@@ -1,7 +1,7 @@
 import type { StoreClientFactory } from '../src/chrome-web-store';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createChromeWebStore } from '../src/chrome-web-store';
+import { createChromeWebStore, ItemInReviewError } from '../src/chrome-web-store';
 
 const credentials = {
   extensionId: 'ext-id',
@@ -156,6 +156,47 @@ describe('createChromeWebStore', () => {
     await expect(
       createChromeWebStore(credentials, factory).upload('x.zip'),
     ).rejects.toThrow('ended in state FAILED');
+  });
+
+  it('names an upload refused for an item in review', async () => {
+    const { factory } = createClient({
+      uploadExisting: vi.fn(async () => {
+        throw new Error('You may not edit or publish an item that is in review.');
+      }),
+    });
+
+    const upload = createChromeWebStore(credentials, factory).upload('x.zip');
+
+    await expect(upload).rejects.toBeInstanceOf(ItemInReviewError);
+    await expect(upload).rejects.toThrow('an item that is in review');
+  });
+
+  it('shows the whole answer when a submit returns no state', async () => {
+    const { factory } = createClient({
+      publish: vi.fn(async () => ({ itemId: 'ext-id' })),
+    });
+
+    await expect(createChromeWebStore(credentials, factory).submit()).resolves.toBe(
+      'no state in {"itemId":"ext-id"}',
+    );
+  });
+
+  it('logs the status it read, without the public key', async () => {
+    const { factory } = createClient({
+      get: vi.fn(async () => ({
+        itemId: 'ext-id',
+        publicKey: 'key',
+        submittedItemRevisionStatus: { state: 'PENDING_REVIEW' },
+      })),
+    });
+    const log = vi.fn();
+
+    expect(await createChromeWebStore(credentials, factory).hasPendingReview(log)).toBe(
+      true,
+    );
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+      'Chrome Web Store status: {"itemId":"ext-id","submittedItemRevisionStatus":{"state":"PENDING_REVIEW"}}',
+    );
   });
 
   it('leaves published and draft items unchanged', async () => {
